@@ -3,13 +3,383 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <meta name="theme-color" content="#0b1730" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <title>Happy New Year, Mitchel ❤️</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --moon: #f4ead0;
+        --lamp: #ffc978;
+        --text: #e9e6df;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: Lora, Georgia, serif;
+        background: #0b1730 linear-gradient(#071027, #152a4a 60%, #3b3f5c) fixed;
+        overflow-x: hidden;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+      }
+      .hills {
+        position: fixed;
+        left: 0;
+        bottom: 0;
+        width: 100%;
+        height: 24vh;
+        z-index: 0;
+        pointer-events: none;
+      }
+      main,
+      footer {
+        position: relative;
+        z-index: 1;
+        pointer-events: none;
+      }
+      main {
+        max-width: 680px;
+        margin: auto;
+        padding: 80px 24px 40px;
+        text-align: center;
+      }
+      h1 {
+        font-weight: 500;
+        font-size: clamp(2.8rem, 9vw, 5.2rem);
+        line-height: 1.12;
+        margin: 0;
+        color: var(--moon);
+      }
+      .count {
+        margin: 18px 0 48px;
+        color: var(--lamp);
+        font-variant-numeric: tabular-nums;
+      }
+      .message {
+        text-align: left;
+        line-height: 1.95;
+        font-size: 1.06rem;
+        text-shadow: 0 1px 8px #050b1c;
+      }
+      .name,
+      .final,
+      .signature {
+        font-family: Caveat, cursive;
+      }
+      .name {
+        font-size: 2rem;
+      }
+      .final {
+        color: var(--lamp);
+        font-size: 1.9rem;
+        line-height: 1.35;
+        text-align: center;
+        margin: 36px 0;
+      }
+      .signature {
+        font-size: 1.5rem;
+        text-align: right;
+      }
+      button {
+        pointer-events: auto;
+        font: inherit;
+        margin: 8px 5px;
+        padding: 11px 20px;
+        border-radius: 30px;
+        border: 1px solid #ffc97888;
+        background: #0b1730cc;
+        color: var(--moon);
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible {
+        border-color: var(--lamp);
+        outline: 2px solid #ffc97855;
+      }
+      .hint {
+        font-size: 0.85rem;
+        color: #b9bfd0;
+      }
+      footer {
+        text-align: center;
+        padding: 30px 20px 26vh;
+        color: #b9bfd0;
+        font-size: 0.85rem;
+      }
+    </style>
   </head>
   <body>
-    <h1>Hello World!</h1>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <svg
+      class="hills"
+      viewBox="0 0 1200 200"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        fill="#0d1a2c"
+        d="M0 110C180 40 330 60 500 115S850 150 1000 80s170-30 200-20V200H0Z"
+      />
+      <path fill="#050b14" d="M0 165c220-55 400-5 600 0s380-65 600-20v55H0Z" />
+    </svg>
+    <main>
+      <h1>Happy New Year,<br />Mitchel.</h1>
+      <p class="count" id="count"></p>
+      <div class="message">
+        <p><span class="name">Eng. Mitchel Atieno,</span></p>
+        <p>
+          Thank you for making this year such a beautiful one. Thank you for
+          loving me, supporting me, believing in me, and holding me down through
+          it all. Your presence has made the good moments even better and the
+          difficult ones a little easier. I appreciate you more than I can ever
+          fully put into words.
+        </p>
+        <p>
+          I hope you never forget what an amazing human being you are. You are
+          thoughtful, strong, brilliant, and so full of potential. And honestly,
+          you are the best girlfriend in the world. I am lucky to have you, and
+          I am proud of the woman you are becoming.
+        </p>
+        <p>
+          As we step into this new year, I want you to keep going. Lock in, stay
+          focused, and give your last semester your very best. You are so close
+          to the finish line, and I cannot wait to see you graduate. Keep
+          showing up for yourself, even on the days when it feels hard. You have
+          got this, and I will be cheering you on every step of the way.
+        </p>
+        <p class="final">
+          One last semester. One big finish.<br />Go get that degree, my love.
+          ❤️
+        </p>
+        <p class="signature">
+          Happy New Year, beautiful.
+          <span class="heart">Always in your corner.</span>
+        </p>
+      </div>
+      <button id="lantern">Release a lantern</button
+      ><button id="fire">Light a firework</button>
+      <p class="hint">
+        Make a wish with each lantern, or tap the sky for a firework.
+      </p>
+    </main>
+    <footer>Made with love, 2027</footer>
     <script>
-      // Comment
-      console.log("Hello World");
+      (() => {
+        const c = document.getElementById("sky"),
+          x = c.getContext("2d"),
+          R = Math.random;
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const colors = ["#ffd58a", "#fff3d6", "#ff9f7a", "#a9d6ff", "#c9f0b8"];
+        let w,
+          h,
+          stars = [],
+          flies = [],
+          sparks = [],
+          rockets = [],
+          lanterns = [],
+          next = 0,
+          last = 0;
+        function size() {
+          const d = Math.min(devicePixelRatio || 1, 2);
+          w = innerWidth;
+          h = innerHeight;
+          c.width = w * d;
+          c.height = h * d;
+          c.style.width = w + "px";
+          c.style.height = h + "px";
+          x.setTransform(d, 0, 0, d, 0, 0);
+          stars = Array.from({ length: Math.round((w * h) / 6000) }, () => ({
+            x: R() * w,
+            y: R() * h * 0.8,
+            r: R() * 1.1 + 0.2,
+            p: R() * 7,
+          }));
+          flies = Array.from({ length: 18 }, () => ({
+            x: R() * w,
+            y: h * (0.75 + R() * 0.22),
+            p: R() * 7,
+          }));
+        }
+        const launch = (px, py) => {
+          if (still) {
+            burst(px, py);
+            return;
+          }
+          rockets.push({
+            x: px + (R() - 0.5) * 60,
+            y: h,
+            tx: px,
+            ty: py,
+            t: 0,
+            sx: 0,
+          });
+          const r = rockets[rockets.length - 1];
+          r.sx = r.x;
+        };
+        function burst(px, py) {
+          const col = colors[(R() * colors.length) | 0],
+            n = (90 + R() * 60) | 0,
+            max = 2.4 + R() * 2;
+          for (let i = 0; i < n; i++) {
+            const a = R() * 6.283,
+              s = Math.sqrt(R()) * max;
+            sparks.push({
+              x: px,
+              y: py,
+              vx: Math.cos(a) * s,
+              vy: Math.sin(a) * s,
+              a: 1,
+              f: 0.009 + R() * 0.012,
+              col,
+            });
+          }
+        }
+        function dot(px, py, r, col, a) {
+          x.globalAlpha = a;
+          x.fillStyle = col;
+          x.beginPath();
+          x.arc(px, py, r, 0, 6.283);
+          x.fill();
+        }
+        function frame(t) {
+          const k = Math.min((t - last) / 16.7 || 1, 3);
+          last = t;
+          const m = still ? 0 : t / 1000;
+          x.clearRect(0, 0, w, h);
+          stars.forEach((s) =>
+            dot(s.x, s.y, s.r, "#fff", 0.45 + 0.35 * Math.sin(m + s.p)),
+          );
+          const mx = w * 0.84,
+            my = 80,
+            g = x.createRadialGradient(mx, my, 20, mx, my, 90);
+          g.addColorStop(0, "#f4ead055");
+          g.addColorStop(1, "#f4ead000");
+          dot(mx, my, 90, g, 1);
+          dot(mx, my, 24, "#f4ead0", 1);
+          rockets = rockets.filter((r) => {
+            r.t += 0.018 * k;
+            const e = 1 - (1 - Math.min(r.t, 1)) ** 2;
+            const px = r.sx + (r.tx - r.sx) * e,
+              py = h + (r.ty - h) * e;
+            for (let i = 0; i < 5; i++)
+              dot(
+                px + (R() - 0.5) * 2,
+                py + i * 6,
+                1.6,
+                "#ffd58a",
+                0.8 - i * 0.15,
+              );
+            if (r.t >= 1) {
+              burst(r.tx, r.ty);
+              return false;
+            }
+            return true;
+          });
+          sparks = sparks.filter((p) => {
+            const ox = p.x,
+              oy = p.y;
+            p.x += p.vx * k;
+            p.y += p.vy * k;
+            p.vx *= 0.975 ** k;
+            p.vy = p.vy * 0.975 ** k + 0.028 * k;
+            p.a -= p.f * k;
+            if (p.a <= 0) return false;
+            x.globalAlpha = p.a * (p.a < 0.35 ? R() : 1);
+            x.strokeStyle = p.col;
+            x.lineWidth = 1.7;
+            x.beginPath();
+            x.moveTo(ox - p.vx * 3, oy - p.vy * 3);
+            x.lineTo(p.x, p.y);
+            x.stroke();
+            return true;
+          });
+          lanterns = lanterns.filter((l) => {
+            l.y -= l.v * k;
+            const px = l.x + Math.sin(t / 900 + l.p) * 14,
+              s = l.s;
+            dot(px, l.y, s * 2.4, "#ff9b3d", 0.14);
+            x.globalAlpha = 0.95;
+            x.fillStyle = "#ffb65c";
+            x.beginPath();
+            x.moveTo(px - s * 0.7, l.y + s);
+            x.quadraticCurveTo(px - s * 1.2, l.y - s * 1.3, px, l.y - s * 1.3);
+            x.quadraticCurveTo(
+              px + s * 1.2,
+              l.y - s * 1.3,
+              px + s * 0.7,
+              l.y + s,
+            );
+            x.fill();
+            dot(px, l.y + s * 0.7, s * 0.25, "#fff3c4", 1);
+            l.s = Math.max(3, l.s - 0.006 * k);
+            return l.y > -40;
+          });
+          flies.forEach((f) =>
+            dot(
+              f.x + Math.sin(m * 0.5 + f.p) * 30,
+              f.y + Math.cos(m * 0.7 + f.p) * 14,
+              1.8,
+              "#e6ff9a",
+              0.4 + 0.4 * Math.sin(m * 2 + f.p),
+            ),
+          );
+          x.globalAlpha = 1;
+          if (!still && t > next) {
+            launch(w * (0.1 + R() * 0.8), h * (0.1 + R() * 0.3));
+            next = t + 1800 + R() * 2600;
+          }
+          requestAnimationFrame(frame);
+        }
+        const count = document.getElementById("count"),
+          target = new Date(2027, 0, 1);
+        function tick() {
+          const s = Math.ceil((target - Date.now()) / 1000),
+            p = (n) => String(n).padStart(2, "0");
+          if (s > 0) {
+            const d = (s / 86400) | 0;
+            count.textContent =
+              "2027 arrives in " +
+              (d ? d + (d > 1 ? " days, " : " day, ") : "") +
+              p(((s / 3600) % 24) | 0) +
+              ":" +
+              p(((s / 60) % 60) | 0) +
+              ":" +
+              p(s % 60);
+            setTimeout(tick, 1000);
+          } else {
+            count.textContent = "2027 is here. This is your year.";
+            for (let i = 0; i < 8; i++)
+              setTimeout(
+                () => launch(w * (0.1 + R() * 0.8), h * (0.1 + R() * 0.35)),
+                i * 350,
+              );
+          }
+        }
+        document.getElementById("lantern").onclick = () =>
+          lanterns.push({
+            x: w * (0.2 + R() * 0.6),
+            y: h - 30,
+            v: still ? 4 : 0.8 + R() * 0.5,
+            p: R() * 7,
+            s: 15,
+          });
+        document.getElementById("fire").onclick = () =>
+          launch(w * (0.15 + R() * 0.7), h * (0.12 + R() * 0.3));
+        c.addEventListener("pointerdown", (e) => launch(e.clientX, e.clientY));
+        addEventListener("resize", size);
+        size();
+        tick();
+        requestAnimationFrame(frame);
+      })();
     </script>
   </body>
 </html>
